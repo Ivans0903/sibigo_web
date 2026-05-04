@@ -1,0 +1,30 @@
+{
+  "dataset_name": "benda",
+  "feature_dim": 264,
+  "sequence_length": 105,
+  "right_hand_origin": "wrist",
+  "left_hand_origin": "wrist",
+  "lips_origin": "mouth_center",
+  "pose_origin": "mid_shoulder",
+  "scale_method": "shoulder_distance",
+  "normalization": {
+    "right_hand": "relative_to_right_wrist",
+    "left_hand": "relative_to_left_wrist",
+    "lips": "relative_to_mouth_center",
+    "pose": "relative_to_mid_shoulder",
+    "scale": "shoulder_distance",
+    "missing_landmark_policy": "linear_interpolation_then_last_valid_frame_for_short_video"
+  },
+  "temporal_policy": {
+    "short_video": "repeat_last_valid_frame_until_105",
+    "long_video": "motion_based_sliding_window_crop",
+    "window_size": 105,
+    "stride": 15,
+    "target_fps": 30.0,
+    "motion_weights": {
+      "hands": 0.8,
+      "lips": 0.1,
+      "pose": 0.1
+    }
+  }
+}

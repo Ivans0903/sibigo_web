@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>SIBIGO: Pelatih SIBI AI</title>
+
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="shortcut icon" href="/assets/logo.png" />
+
+  <!-- CSS Terpisah -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- KONFIGURASI LOCALHOST FLASK BACKEND-CAMERA CONTRACT -->
+  <script>
+    /*
+      KONTRAK DEPLOY AKTIF — SIBIGO Flask Camera Pipeline:
+      - Backend: Flask + Python/OpenCV.
+      - Kamera dipegang backend Python, bukan browser.
+      - MediaPipe berjalan di backend Python, bukan browser.
+      - Browser hanya UI, preview MJPEG, dan gamifikasi.
+      - Preview kamera berasal dari GET /video_feed.
+      - Ronde dimulai lewat POST /api/start_round.
+      - Status prediksi dibaca lewat GET /api/round_status.
+      - Tidak memakai akses kamera sisi klien.
+      - Tidak memakai pemrosesan landmark sisi klien.
+      - Tidak upload JPEG frames dari browser.
+      - Tidak memakai transport streaming dua arah dari browser.
+      - Tidak memakai perekaman video sisi klien.
+    */
+    window.APP_CONFIG = {
+      /*
+        Untuk localhost:
+        Pakai eksplisit 127.0.0.1:8000 agar aman walaupun
+        index.html dibuka dari Live Server.
+      */
+      API_BASE: "http://127.0.0.1:8000",
+
+      FRAME_WIDTH: 854,
+      FRAME_HEIGHT: 480,
+      FRAME_ASPECT_RATIO: "16:9",
+      RECORD_DURATION_MS: 3500,
+      STABLE_HAND_FRAMES: 10
+    };
+  </script>
+</head>
+
+<body>
+  <!-- Latar Belakang Estetik -->
+  <div class="bg-sky"></div>
+  <div class="bg-shapes" aria-hidden="true">
+    <span class="shape s1"></span>
+    <span class="shape s2"></span>
+    <span class="shape s3"></span>
+    <span class="shape s4"></span>
+  </div>
+
+  <!-- Indikator Koneksi Flask API -->
+  <div class="conn-pill" title="Status Koneksi Server SIBIGO">
+    <span class="conn-dot" id="connDot"></span>
+    <span class="conn-text">
+      Server: <span id="statusText">Menghubungkan...</span>
+    </span>
+  </div>
+
+  <!-- Efek Selebrasi (Gamifikasi) -->
+  <div id="celebrate" class="celebrate hidden" aria-hidden="true">
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+  </div>
+
+  <main class="app">
+    <div class="shell">
+
+      <!-- ========================================== -->
+      <!-- LAYAR 1: BERANDA (LANDING PAGE)            -->
+      <!-- ========================================== -->
+      <section id="screenLanding" class="screen screen--active">
+        <div class="hero-card">
+          <div class="hero-brand">
+            <div class="hero-logo">
+              <!-- Pastikan Anda memiliki logo.png di folder yang sama, atau fallback 'S' akan muncul -->
+              <img class="hero-logo__img" src="assets/logo.png" alt="SIBIGO Logo"
+                onerror="this.style.display='none'; this.parentElement.classList.add('hero-logo--fallback');">
+              <div class="hero-logo__fallback">S</div>
+            </div>
+
+            <div class="hero-head">
+              <h1 class="hero-title">SIBIGO Interaktif</h1>
+              <div class="hero-badges">
+                <span class="badge">🤖 AI Keras Engine</span>
+                <span class="badge">⚡ Real-Time Deteksi</span>
+                <span class="badge">📚 Abjad, Angka, Benda</span>
+              </div>
+
+              <p class="hero-subtitle">
+                Platform pintar untuk berlatih Sistem Isyarat Bahasa Indonesia (SIBI). Sistem akan membaca gerakan Anda
+                secara langsung melalui kamera.
+              </p>
+            </div>
+          </div>
+
+          <div class="hero-menu">
+            <button id="btnGoStart" class="btn btn-primary btn-big btn-bouncy w-full">
+              Mulai Berlatih
+              <span class="btn-spark" aria-hidden="true"></span>
+            </button>
+
+            <button id="btnHow" class="btn btn-link" type="button">
+              Bagaimana Cara Kerjanya?
+            </button>
+          </div>
+
+          <div class="how-box hidden" id="howBox">
+            <ol class="how-list">
+              <li>
+                <b>Pilih Modul:</b> Pilih latihan Abjad, Angka, atau Benda sesuai model Keras yang tersedia di backend Flask.
+              </li>
+              <li>
+                <b>Kamera Backend:</b> Kamera dibuka oleh Python/OpenCV di backend, bukan oleh browser.
+              </li>
+              <li>
+                <b>Preview MJPEG:</b> Browser hanya menampilkan preview kamera dari endpoint <code>/video_feed</code>.
+              </li>
+              <li>
+                <b>Deteksi Tangan Stabil:</b> Backend Python menjalankan MediaPipe, mengecek tangan stabil, lalu mulai merekam otomatis selama 3.5 detik.
+              </li>
+              <li>
+                <b>Ekstraksi Fitur:</b> Backend membentuk sequence landmark 105×264 sesuai kontrak training.
+              </li>
+              <li>
+                <b>Prediksi Keras:</b> Backend menerapkan scaler, menjalankan model sesuai modul, lalu mengirim hasil prediksi, confidence, top-3, dan status benar/salah ke UI.
+              </li>
+            </ol>
+          </div>
+
+          <div class="small-note text-center">
+            Tips: Pastikan Flask backend berjalan, kamera tersedia untuk Python/OpenCV, pencahayaan terang, dan tangan, wajah, serta bahu masuk ke bingkai kamera.
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- LAYAR 2: PEMILIHAN KATEGORI / MODUL        -->
+      <!-- ========================================== -->
+      <section id="screenCategory" class="screen">
+        <div class="topbar">
+          <button id="btnBackToLanding" class="btn btn-ghost btn-sm">← Beranda</button>
+          <div class="topbar-title">Pilih Modul SIBI</div>
+          <div class="topbar-right"></div>
+        </div>
+
+        <!-- Grid ini diisi otomatis oleh script.js berdasarkan respons Flask /api/models -->
+        <div id="categoryGrid" class="grid-cards">
+          <div class="muted text-sm text-center w-full py-10" style="grid-column: span 12;">
+            Sinkronisasi daftar model dari Flask...
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- LAYAR 3: PERSIAPAN LEVEL                   -->
+      <!-- ========================================== -->
+      <section id="screenLevel" class="screen">
+        <div class="topbar">
+          <button id="btnBackToCategory" class="btn btn-ghost btn-sm">← Modul</button>
+          <div class="topbar-title">
+            Persiapan: <span id="levelHeaderName" class="muted"></span>
+          </div>
+          <div class="topbar-right"></div>
+        </div>
+
+        <!-- Detail level otomatis diisi JavaScript -->
+        <div id="levelGrid" class="grid-cards"></div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- LAYAR 4: ANTARMUKA KAMERA & DETEKSI AI     -->
+      <!-- ========================================== -->
+      <section id="screenGame" class="screen">
+        <div class="topbar">
+          <button id="btnQuitGame" class="btn btn-ghost btn-sm">← Akhiri Sesi</button>
+          <div class="topbar-title">
+            <span id="gameCategoryName" class="muted"></span> • <span id="gameLevelName" class="muted"></span>
+          </div>
+          <div class="topbar-right">
+            <div class="score-pill">⭐ <span id="scoreText">0</span></div>
+          </div>
+        </div>
+
+        <div class="game-layout">
+          <!-- Sisi Kiri: Umpan Video & Frame -->
+          <div class="panel panel-video">
+            <div class="panel-title">Sensor Kamera (AI)</div>
+
+            <div
+              class="video-frame"
+              data-processing-width="854"
+              data-processing-height="480"
+              data-processing-ratio="16:9"
+            >
+              <!--
+                Preview kamera dari backend Flask.
+                Browser TIDAK membuka kamera.
+                Browser TIDAK menjalankan MediaPipe.
+                Browser TIDAK mengirim frame ke Flask.
+              -->
+              <img
+                id="cameraFeed"
+                class="video-layer accelerated"
+                alt="Preview kamera dari Flask"
+                decoding="async"
+              />
+
+              <!-- Loading Overlay -->
+              <div id="loadingOverlay" class="loading-overlay">
+                <div class="loader"></div>
+                <p class="loading-text">Menghubungkan Preview Backend...</p>
+                <p id="loadingHint" class="loading-hint">Pastikan Flask api.py berjalan dan kamera tersedia di backend.</p>
+              </div>
+
+              <!-- Tag LIVE -->
+              <div class="tag-live">AKTIF</div>
+
+              <!-- Hitung Mundur Overlay -->
+              <div class="countdown-wrap" aria-live="polite">
+                <div class="countdown-bubble">
+                  <div class="countdown-label">STATUS</div>
+                  <div id="timerText" class="countdown-text">Siap</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bilah Progres Perekaman -->
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>Preview MJPEG + Prediksi Backend</span>
+                <span id="progressMeta" class="muted"></span>
+              </div>
+              <div class="progress-shell">
+                <div id="progressBar" class="progress-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sisi Kanan: Tantangan & Hasil Deteksi -->
+          <div class="panel panel-game">
+            <div class="panel-title">Tantangan Isyarat</div>
+
+            <div class="challenge-card">
+              <div class="challenge-top">
+                <div class="challenge-label">Peragakan Isyarat Berikut:</div>
+
+                <div id="roundChip" class="challenge-round">
+                  Isyarat <span id="roundNow">1</span>/<span id="roundTotal">1</span>
+                </div>
+              </div>
+
+              <!-- Kata/Huruf Target -->
+              <div id="targetWord" class="target-word">...</div>
+
+              <div class="timer-row">
+                <div class="streak-chip">🔥 Runtutan Benar: <span id="streakText">0</span></div>
+              </div>
+
+              <!-- Tombol Utama Perekaman -->
+              <div class="cta-row">
+                <button id="btnStartRound" class="btn btn-primary w-full btn-big" style="display:none" disabled>
+                  Sistem Otomatis
+                  <span class="btn-spark" aria-hidden="true"></span>
+                </button>
+
+                <!--
+                  Tombol ini hanya akan ditampilkan oleh script.js jika:
+                  CALIBRATION_FEATURE_ENABLED=true dari backend health.
+                  Jika production false, tombol tetap hidden dan tidak mengganggu sistem.
+                -->
+                <button
+                  id="btnCalibrationToggle"
+                  class="btn btn-calibration w-full hidden"
+                  type="button"
+                  aria-pressed="false"
+                  style="margin-top: 0.5rem;"
+                >
+                  🔴 Kalibrasi OFF
+                </button>
+
+                <div id="calibrationHint" class="calibration-hint hidden">
+                  Mode kalibrasi mati. Sample baru tidak disimpan.
+                </div>
+
+                <button id="btnSkipQuestion" class="btn btn-secondary w-full" style="margin-top: 0.5rem;">
+                  Lewati Soal
+                </button>
+              </div>
+
+              <!-- Kotak Umpan Balik AI -->
+              <div class="feedback-box" id="feedbackBox">
+                <div class="feedback-title">Analisis Kecerdasan Buatan:</div>
+
+                <div id="resultBox" class="result-mini">
+                  <div class="result-mini__pred" id="predictionText">Menunggu Gerakan...</div>
+                  <div class="result-mini__meta">
+                    <span id="confText" class="muted opacity-0">Keyakinan: 0%</span>
+                    <span id="hintText" class="muted opacity-0"></span>
+                  </div>
+                </div>
+
+                <div id="verifyBadge" class="verify-badge verify-badge--idle">
+                  Sistem Siap Menganalisis
+                </div>
+              </div>
+            </div>
+
+            <!-- Petunjuk Visual -->
+            <div class="panel-hint">
+              <div class="hint-title">Tips Akurasi AI:</div>
+              <ul class="hint-list">
+                <li>• Kamera diproses oleh backend Python/OpenCV, bukan oleh browser.</li>
+                <li>• Usahakan kamera 16:9 agar frame tidak perlu letterbox dan landmark lebih stabil.</li>
+                <li>• Tampilkan tangan, wajah, dan bahu dengan jelas agar MediaPipe Python bisa membentuk fitur 264 dimensi.</li>
+                <li>• Setelah tangan stabil 10 frame, backend merekam otomatis selama 3.5 detik.</li>
+                <li>• Jangan terlalu cepat keluar dari frame saat progress rekaman berjalan.</li>
+                <li>• Jika sistem belum yakin, ulangi gerakan dengan pencahayaan dan posisi tubuh lebih jelas.</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Modal Finish Game/Level -->
+  <div id="finishModal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-icon">🎉</div>
+      <h2 class="modal-title">Selamat!</h2>
+      <p class="modal-desc">
+        Anda berhasil menyelesaikan Latihan Bahasa Isyarat <br>
+        <strong id="finishModelName" class="text-blue-600 tracking-wide text-lg mt-1 block">Modul</strong>
+      </p>
+      <div class="modal-actions">
+        <button id="btnFinishToCategory" class="btn btn-primary w-full">Kembali ke Pilihan Modul</button>
+        <button id="btnFinishToLanding" class="btn btn-secondary w-full">Kembali ke Beranda</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Filter log spam dari MediaPipe WASM agar console lebih bersih.
+    (function silenceMediapipeRuntimeLogs() {
+      const blockedPatterns = [
+        /OpenGL error checking is disabled/i,
+        /Created TensorFlow Lite XNNPACK delegate for CPU/i,
+        /inference_feedback_manager\.cc/i,
+        /All log messages before absl::InitializeLog\(\) is called/i,
+        /gl_context\.cc/i,
+        /gl_context_egl\.cc/i
+      ];
+
+      const shouldDrop = (args) => {
+        const text = args
+          .map((x) => {
+            if (typeof x === "string") return x;
+            if (x && typeof x.message === "string") return x.message;
+            return "";
+          })
+          .join(" ");
+        return blockedPatterns.some((re) => re.test(text));
+      };
+
+      const wrap = (fn) => function (...args) {
+        if (shouldDrop(args)) return;
+        return fn.apply(console, args);
+      };
+
+      console.warn = wrap(console.warn.bind(console));
+      console.info = wrap(console.info.bind(console));
+    })();
+  </script>
+
+  <script type="module" src="/script.js?v=backend-camera-mjpeg-v3"></script>
+</body>
+
+</html>

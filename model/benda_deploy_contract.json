@@ -1,0 +1,56 @@
+{
+  "created_at": "2026-04-30T14:40:38",
+  "dataset_name": "benda",
+  "framework": "TensorFlow/Keras",
+  "model_format": ".keras",
+  "input": {
+    "sequence_length": 105,
+    "feature_dim": 264,
+    "shape": [
+      105,
+      264
+    ],
+    "dtype": "float32"
+  },
+  "classes": {
+    "num_classes": 20,
+    "labels": [
+      "baju",
+      "bendera",
+      "bola",
+      "buku",
+      "gelas",
+      "jam",
+      "jendela",
+      "kursi",
+      "lampu",
+      "meja",
+      "mistar",
+      "papan",
+      "pensil",
+      "pintu",
+      "piring",
+      "pulpen",
+      "sendok",
+      "sepatu",
+      "setip",
+      "tas"
+    ]
+  },
+  "offline_augmentation": {
+    "required": true,
+    "mode": "offline_augmented_from_active_config",
+    "active_training_config_path": "/home/von/Documents/Sibigo/processed/benda/metadata/benda_active_training_data_config.json"
+  },
+  "paths": {
+    "model_path": "/home/von/Documents/Sibigo/processed/benda/models/benda.keras",
+    "best_model_path": "/home/von/Documents/Sibigo/processed/benda/models/benda_best.keras",
+    "labels_path": "/home/von/Documents/Sibigo/processed/benda/models/benda_labels.json",
+    "scaler_path": "/home/von/Documents/Sibigo/processed/benda/models/benda_scaler.pkl",
+    "feature_order_path": "/home/von/Documents/Sibigo/processed/benda/models/benda_feature_order.json",
+    "normalization_config_path": "/home/von/Documents/Sibigo/processed/benda/models/benda_normalization_config.json",
+    "training_config_path": "/home/von/Documents/Sibigo/processed/benda/models/benda_training_config.json",
+    "training_summary_path": "/home/von/Documents/Sibigo/processed/benda/reports/benda_training_summary.json",
+    "deploy_contract_path": "/home/von/Documents/Sibigo/processed/benda/models/benda_deploy_contract.json"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "created_at": "2026-04-30T12:59:27",
+  "dataset_name": "abjad",
+  "data_path": "/home/von/Documents/Sibigo/dataset/abjad",
+  "processed_path": "/home/von/Documents/Sibigo/processed/abjad",
+  "models_dir": "/home/von/Documents/Sibigo/processed/abjad/models",
+  "reports_dir": "/home/von/Documents/Sibigo/processed/abjad/reports",
+  "features_dir": "/home/von/Documents/Sibigo/processed/abjad/features",
+  "model": {
+    "name": "abjad_optimized_gru",
+    "type": "Optimized GRU",
+    "framework": "TensorFlow/Keras",
+    "format": ".keras",
+    "uses_signnetv2": false,
+    "uses_pytorch": false,
+    "uses_bidirectional": false,
+    "input_shape": [
+      105,
+      264
+    ],
+    "sequence_length": 105,
+    "feature_dim": 264,
+    "num_classes": 26,
+    "gru_units_1": 128,
+    "gru_units_2": 64,
+    "dense_units": 128,
+    "dropout_rate": 0.35,
+    "recurrent_dropout": 0.0
+  },
+  "features": {
+    "layout": "right_hand_63 + left_hand_63 + lips_120 + upper_pose_18",
+    "hands": 126,
+    "lips": 120,
+    "upper_pose": 18,
+    "total": 264
+  },
+  "training": {
+    "epochs_requested": 300,
+    "epochs_ran": 133,
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "optimizer": "Adam",
+    "loss": "categorical_crossentropy",
+    "class_weight_used": true,
+    "scaler": "StandardScaler fitted on train only",
+    "augmentation": {
+      "mode": "offline_only",
+      "online_augmentation_enabled": false,
+      "source": "STEP_3_5_OFFLINE_AUGMENTATION",
+      "training_data_mode": "offline_augmented_from_active_config",
+      "active_training_config_path": "processed/abjad/metadata/abjad_active_training_data_config.json",
+      "require_offline_augmentation": true
+    },
+    "callbacks": {
+      "ReduceLROnPlateau": {
+        "monitor": "val_loss",
+        "patience": 15,
+        "factor": 0.1
+      },
+      "EarlyStopping": {
+        "monitor": "val_loss",
+        "patience": 50,
+        "restore_best_weights": true
+      },
+      "ModelCheckpoint": {
+        "monitor": "val_accuracy",
+        "save_best_only": true
+      }
+    }
+  },
+  "splits": {
+    "train_samples_used": 2808,
+    "val_samples": 312,
+    "test_samples": 312
+  },
+  "paths": {
+    "model_path": "processed/abjad/models/abjad.keras",
+    "best_model_path": "processed/abjad/models/abjad_best.keras",
+    "labels_path": "processed/abjad/models/abjad_labels.json",
+    "scaler_path": "processed/abjad/models/abjad_scaler.pkl",
+    "feature_order_path": "processed/abjad/models/abjad_feature_order.json",
+    "normalization_config_path": "processed/abjad/models/abjad_normalization_config.json",
+    "training_config_path": "processed/abjad/models/abjad_training_config.json",
+    "training_summary_path": "processed/abjad/reports/abjad_training_summary.json",
+    "deploy_contract_path": "processed/abjad/models/abjad_deploy_contract.json",
+    "metrics_csv": "processed/abjad/reports/abjad_evaluation_metrics.csv",
+    "predictions_csv": "processed/abjad/reports/abjad_predictions.csv",
+    "confusion_matrix_generated_in_cell": 5
+  }
+}

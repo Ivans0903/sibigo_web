@@ -1,0 +1,62 @@
+{
+  "created_at": "2026-04-30T12:59:27",
+  "dataset_name": "abjad",
+  "framework": "TensorFlow/Keras",
+  "model_format": ".keras",
+  "input": {
+    "sequence_length": 105,
+    "feature_dim": 264,
+    "shape": [
+      105,
+      264
+    ],
+    "dtype": "float32"
+  },
+  "classes": {
+    "num_classes": 26,
+    "labels": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "U",
+      "V",
+      "W",
+      "X",
+      "Y",
+      "Z"
+    ]
+  },
+  "offline_augmentation": {
+    "required": true,
+    "mode": "offline_augmented_from_active_config",
+    "active_training_config_path": "/home/von/Documents/Sibigo/processed/abjad/metadata/abjad_active_training_data_config.json"
+  },
+  "paths": {
+    "model_path": "/home/von/Documents/Sibigo/processed/abjad/models/abjad.keras",
+    "best_model_path": "/home/von/Documents/Sibigo/processed/abjad/models/abjad_best.keras",
+    "labels_path": "/home/von/Documents/Sibigo/processed/abjad/models/abjad_labels.json",
+    "scaler_path": "/home/von/Documents/Sibigo/processed/abjad/models/abjad_scaler.pkl",
+    "feature_order_path": "/home/von/Documents/Sibigo/processed/abjad/models/abjad_feature_order.json",
+    "normalization_config_path": "/home/von/Documents/Sibigo/processed/abjad/models/abjad_normalization_config.json",
+    "training_config_path": "/home/von/Documents/Sibigo/processed/abjad/models/abjad_training_config.json",
+    "training_summary_path": "/home/von/Documents/Sibigo/processed/abjad/reports/abjad_training_summary.json",
+    "deploy_contract_path": "/home/von/Documents/Sibigo/processed/abjad/models/abjad_deploy_contract.json"
+  }
+}
