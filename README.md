@@ -1,4 +1,4 @@
-# SIBIGO - Sistem Isyarat Bahasa Indonesia (Web Deployment V9) 🤟
+# SIBIGO - Sistem Isyarat Bahasa Indonesia (Web Deployment V9) 
 
 ![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)
 ![Flask](https://img.shields.io/badge/Flask-2.0+-green.svg)
