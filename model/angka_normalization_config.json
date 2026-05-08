@@ -2,11 +2,6 @@
   "dataset_name": "angka",
   "feature_dim": 264,
   "sequence_length": 105,
-  "right_hand_origin": "wrist",
-  "left_hand_origin": "wrist",
-  "lips_origin": "mouth_center",
-  "pose_origin": "mid_shoulder",
-  "scale_method": "shoulder_distance",
   "normalization": {
     "right_hand": "relative_to_right_wrist",
     "left_hand": "relative_to_left_wrist",

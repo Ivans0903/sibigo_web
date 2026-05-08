@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-04-30T12:59:27",
+  "created_at": "2026-05-08T13:07:12",
   "dataset_name": "abjad",
   "data_path": "/home/von/Documents/Sibigo/dataset/abjad",
   "processed_path": "/home/von/Documents/Sibigo/processed/abjad",
@@ -36,7 +36,7 @@
   },
   "training": {
     "epochs_requested": 300,
-    "epochs_ran": 133,
+    "epochs_ran": 102,
     "batch_size": 32,
     "learning_rate": 0.001,
     "optimizer": "Adam",
@@ -69,9 +69,9 @@
     }
   },
   "splits": {
-    "train_samples_used": 2808,
-    "val_samples": 312,
-    "test_samples": 312
+    "train_samples_used": 3744,
+    "val_samples": 416,
+    "test_samples": 416
   },
   "paths": {
     "model_path": "processed/abjad/models/abjad.keras",

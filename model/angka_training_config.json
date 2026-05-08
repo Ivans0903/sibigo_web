@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-04-30T13:55:06",
+  "created_at": "2026-05-08T11:47:29",
   "dataset_name": "angka",
   "data_path": "/home/von/Documents/Sibigo/dataset/angka",
   "processed_path": "/home/von/Documents/Sibigo/processed/angka",
@@ -36,7 +36,7 @@
   },
   "training": {
     "epochs_requested": 300,
-    "epochs_ran": 113,
+    "epochs_ran": 141,
     "batch_size": 32,
     "learning_rate": 0.001,
     "optimizer": "Adam",
@@ -69,9 +69,9 @@
     }
   },
   "splits": {
-    "train_samples_used": 3024,
-    "val_samples": 336,
-    "test_samples": 336
+    "train_samples_used": 4032,
+    "val_samples": 448,
+    "test_samples": 448
   },
   "paths": {
     "model_path": "processed/angka/models/angka.keras",

@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-04-30T14:40:38",
+  "created_at": "2026-05-08T13:56:30",
   "dataset_name": "benda",
   "data_path": "/home/von/Documents/Sibigo/dataset/benda",
   "processed_path": "/home/von/Documents/Sibigo/processed/benda",
@@ -36,7 +36,7 @@
   },
   "training": {
     "epochs_requested": 300,
-    "epochs_ran": 86,
+    "epochs_ran": 107,
     "batch_size": 32,
     "learning_rate": 0.001,
     "optimizer": "Adam",
@@ -69,9 +69,9 @@
     }
   },
   "splits": {
-    "train_samples_used": 2160,
-    "val_samples": 240,
-    "test_samples": 240
+    "train_samples_used": 2880,
+    "val_samples": 320,
+    "test_samples": 320
   },
   "paths": {
     "model_path": "processed/benda/models/benda.keras",
